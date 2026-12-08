@@ -24,8 +24,8 @@ Cybersecurity research harness for studying Windows telemetry surfaces, capture 
 ## Build & Run
 
 ```powershell
-cargo test
-cargo build --release
+cargo test --locked --features embedded-gemma4
+cargo build --release --locked
 ```
 
 To pre-fetch Gemma 4 weights once into `%LOCALAPPDATA%\untraceable\models`:
