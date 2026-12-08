@@ -34,6 +34,8 @@ Goals:
 - `untraceable.exe --fetch-gemma4` exited `0` (`google/gemma-4-E2B-it` cached locally).
 - The installed release opened a responsive window on Windows. An idle process check found zero TCP and UDP endpoints.
 
+- Windows OCR correctly read a synthetic in-memory test frame. The debug Gemma streaming probe was stopped under heavy paging before it produced a response.
+
 ## Verification Still Needed
 - Test capture, OCR, and embedded Gemma 4 streaming together on the desktop.
 - Check drag across physical monitors, triple-click home snap, clipboard actions, click-through, telemetry display, and Panic Wipe in the running UI.
