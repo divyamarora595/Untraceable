@@ -2,7 +2,7 @@
 //!
 //! Eliminates external daemon setup (`ollama serve`, `llama-server`, Python).
 //! Discovers local GGUF or Hugging Face cached weights before touching any network
-//! and supports instant in-RAM model unloading on idle or panic-wipe.
+//! and supports in-RAM model unloading on idle.
 
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};

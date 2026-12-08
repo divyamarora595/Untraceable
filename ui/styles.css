@@ -172,16 +172,6 @@ body {
   color: #bfdbfe;
 }
 
-.chip-btn.danger {
-  border-color: rgba(239, 68, 68, 0.45);
-  background: rgba(239, 68, 68, 0.16);
-  color: #fca5a5;
-}
-
-.chip-btn.danger:hover {
-  background: rgba(239, 68, 68, 0.28);
-}
-
 .prompt-row {
   display: flex;
   gap: 6px;
@@ -343,3 +333,5 @@ body {
   .island, .icon-btn { transition: none; }
   .island.expanded .expanded-body, .status-dot.busy { animation: none; }
 }
+
+.quit-btn { flex: 0 0 auto; font-size: 18px; }

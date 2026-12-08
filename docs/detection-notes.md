@@ -29,7 +29,7 @@ This document records empirical and architectural observations across the four r
   - **Tradeoff:** Tauri v2 uses system Edge WebView2 (`msedgewebview2.exe`), which spawns a multi-process subtree (browser, GPU, renderer, utility processes) adding ~60–150 MB combined working set across child processes, whereas a pure `egui`/`winit` shell stays single-process (~15–35 MB RSS) with no child processes.
 - **Embedded Gemma 4 (`mistralrs` / Candle) vs. External Ollama Daemon:**
   - Running Gemma 4 E2B in-process inside `untraceable.exe` eliminates the separate `ollama.exe` / `ollama_llama_server.exe` child process and removes loopback TCP (`127.0.0.1:11434`) socket/ETW traffic during inference.
-  - **Tradeoff:** Model weights (4-bit ISQ / GGUF, ~1.5–3 GB) and KV cache live directly inside `untraceable.exe`'s own virtual address space / GPU allocations while loaded, producing a large, unmistakable working-set/commit spike in `GetProcessMemoryInfo` until idle/panic unload drops the `Arc<mistralrs::Model>`.
+  - **Tradeoff:** Model weights (4-bit ISQ / GGUF, ~1.5–3 GB) and KV cache live directly inside `untraceable.exe`'s own virtual address space / GPU allocations while loaded, producing a large, unmistakable working-set/commit spike in `GetProcessMemoryInfo` until idle unload drops the `Arc<mistralrs::Model>` or the process exits.
   - `Win32_System_WinRT` / `Windows.Media.Ocr` loads WinRT imaging/OCR DLLs (`Windows.Media.Ocr.dll`, `Windows.Graphics.dll`) into the host process on first capture.
   - `RegisterHotKey` (used by `tauri-plugin-global-shortcut`) registers global key bindings visible to low-level keyboard hooks or hotkey conflict probes.
 

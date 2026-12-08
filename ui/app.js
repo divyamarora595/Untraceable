@@ -347,17 +347,6 @@ listen("island:error", (event) => {
   renderAnswer();
 });
 
-listen("island:panic-wipe", () => {
-  answerBuffer = "";
-  elPromptInput.value = "";
-  elOcrPreview.textContent = "";
-  elOcrPreview.classList.add("hidden");
-  renderAnswer();
-  applyExpandedUI(false);
-  applyClickThroughUI(false);
-  setStatus("idle");
-});
-
 // Initial telemetry snapshot on boot
 refreshTelemetry();
 refreshMonitors();

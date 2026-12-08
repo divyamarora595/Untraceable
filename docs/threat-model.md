@@ -11,7 +11,7 @@
 2. **Local Inference (`src/inference/mod.rs`, `src/inference/gemma4.rs`)**:
    - **Primary In-Process Path (`ProviderKind::EmbeddedGemma4`)**: Runs Gemma 4 (`google/gemma-4-E2B-it` with 4-bit In-Situ Quantization or local GGUF) directly inside the Rust process via `mistralrs` (Candle), requiring no external inference daemon (`ollama.exe` / `llama-server`). When weights exist locally, `HF_HUB_OFFLINE=1` is enforced so zero network calls occur; an explicit one-time bootstrap button (`bootstrap_gemma4` / `--fetch-gemma4`) is required if weights are not yet cached.
    - **Secondary Loopback Path (`Ollama` / `OpenAiCompatible`)**: Enforces `local_only = true` by default (`validate_endpoint_loopback` rejects non-loopback hosts and sets `.no_proxy()`).
-   - Ephemeral RAM-only session buffers (`EphemeralSession::wipe()` volatile-zeroes strings) plus idle/panic model unload (drops the in-process `Arc<mistralrs::Model>` or sends Ollama `keep_alive: 0`).
+   - Ephemeral session buffers and idle model unload. Emergency quit attempts to clear the session without waiting for locks, then exits the app process. Windows may retain paged copies.
 3. **Overlay Shell (`src/overlay/mod.rs`)**:
    - Tauri v2 + WebView2 floating Dynamic Island window.
    - Applies `WS_EX_NOACTIVATE`, `WS_EX_TOOLWINDOW`, optional `WS_EX_TRANSPARENT`, and `SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)` (with `WDA_MONITOR` fallback).

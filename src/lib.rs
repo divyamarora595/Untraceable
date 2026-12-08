@@ -222,8 +222,8 @@ async fn ask_local_prompt(app: AppHandle, prompt: String) -> Result<(), String> 
 }
 
 #[tauri::command]
-async fn panic_wipe(app: AppHandle) -> Result<(), String> {
-    execute_panic_wipe(app).await
+fn panic_wipe(app: AppHandle) {
+    emergency_exit(&app);
 }
 
 fn main_window(app: &AppHandle) -> Result<WebviewWindow, String> {
@@ -231,25 +231,15 @@ fn main_window(app: &AppHandle) -> Result<WebviewWindow, String> {
         .ok_or_else(|| "main window not found".to_string())
 }
 
-async fn execute_panic_wipe(app: AppHandle) -> Result<(), String> {
+fn emergency_exit(app: &AppHandle) -> ! {
     let state = app.state::<AppState>();
-    if let Ok(window) = main_window(&app) {
-        let mut island = state.island.lock().await;
-        let _ = set_click_through(&window, &mut island, false);
-        let _ = set_expanded(&window, &mut island, false);
-        island.hidden = true;
-        let _ = window.hide();
-    }
-
-    {
-        let mut session = state.session.lock().await;
+    if let Ok(mut session) = state.session.try_lock() {
         session.wipe();
     }
 
-    let cfg = state.inference_cfg.lock().await.clone();
-    let _ = state.client.unload_model(&cfg).await;
-    let _ = app.emit("island:panic-wipe", ());
-    Ok(())
+    // A model load can hold its lock for minutes. Let Windows reclaim the
+    // process and its windows immediately, including any in-flight work.
+    std::process::exit(0);
 }
 
 async fn toggle_island_visibility(app: AppHandle) -> Result<(), String> {
@@ -507,9 +497,7 @@ pub fn run() {
                                     let _ = toggle_island_visibility(app_handle).await;
                                 });
                             } else if shortcut.matches(mods, Code::KeyX) {
-                                tauri::async_runtime::spawn(async move {
-                                    let _ = execute_panic_wipe(app_handle).await;
-                                });
+                                emergency_exit(app);
                             } else if shortcut.matches(mods, Code::Home) {
                                 tauri::async_runtime::spawn(async move {
                                     let state = app_handle.state::<AppState>();
