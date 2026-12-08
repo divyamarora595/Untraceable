@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "untraceable",
+  "productName": "Island Assistant",
   "version": "0.1.0",
   "identifier": "org.research.untraceable",
   "build": {
@@ -11,7 +11,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "untraceable",
+        "title": "Island Assistant",
         "width": 260,
         "height": 44,
         "transparent": true,

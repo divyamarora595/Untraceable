@@ -8,9 +8,8 @@ const elIsland = document.getElementById("island");
 const elDragBar = document.getElementById("drag-bar");
 const elExpandedBody = document.getElementById("expanded-body");
 const elStatusDot = document.getElementById("status-dot");
-const elBrandLabel = document.getElementById("brand-label");
+const elIslandStatus = document.getElementById("island-status");
 const elCtIndicator = document.getElementById("ct-indicator");
-const elChevron = document.getElementById("chevron-icon");
 
 const elBtnCapture = document.getElementById("btn-capture");
 const elBtnToggleExpand = document.getElementById("btn-toggle-expand");
@@ -44,7 +43,9 @@ let clickTimestamps = [];
 
 function setStatus(mode, labelText) {
   elStatusDot.className = `status-dot ${mode}`;
-  elBrandLabel.textContent = labelText || "untraceable";
+  const status = mode === "idle" ? "" : labelText || mode;
+  elIslandStatus.textContent = status;
+  elStatusDot.setAttribute("aria-label", status || "Ready");
 }
 
 function applyExpandedUI(expanded) {
@@ -52,7 +53,10 @@ function applyExpandedUI(expanded) {
   elIsland.classList.toggle("expanded", expanded);
   elIsland.classList.toggle("compact", !expanded);
   elExpandedBody.classList.toggle("hidden", !expanded);
-  elChevron.style.transform = expanded ? "rotate(180deg)" : "rotate(0deg)";
+  const label = expanded ? "Close local assistant" : "Open local assistant";
+  elBtnToggleExpand.setAttribute("aria-expanded", String(expanded));
+  elBtnToggleExpand.setAttribute("aria-label", label);
+  elBtnToggleExpand.title = label;
 }
 
 function applyClickThroughUI(enabled) {
@@ -161,13 +165,13 @@ async function refreshMonitors() {
 }
 
 // Drag & triple-click detection on the top notch bar
-elDragBar.addEventListener("mousedown", (e) => {
+elDragBar.addEventListener("pointerdown", (e) => {
   if (e.button !== 0) return;
   if (e.target.closest("button")) return;
   pointerDown = { x: e.clientX, y: e.clientY, dragged: false };
 });
 
-window.addEventListener("mousemove", async (e) => {
+window.addEventListener("pointermove", async (e) => {
   if (!pointerDown || pointerDown.dragged) return;
   const dist = Math.hypot(e.clientX - pointerDown.x, e.clientY - pointerDown.y);
   if (dist >= 4) {
@@ -185,17 +189,22 @@ window.addEventListener("mousemove", async (e) => {
   }
 });
 
-window.addEventListener("mouseup", () => {
+window.addEventListener("pointerup", () => {
   pointerDown = null;
+});
+
+window.addEventListener("pointercancel", () => {
+  pointerDown = null;
+  clickTimestamps = [];
 });
 
 elDragBar.addEventListener("click", async (e) => {
   if (e.target.closest("button")) return;
   const now = performance.now();
   clickTimestamps.push(now);
-  clickTimestamps = clickTimestamps.filter((ts) => now - ts <= 520);
+  clickTimestamps = clickTimestamps.filter((ts) => now - ts <= 650);
 
-  if (e.detail >= 3 || clickTimestamps.length >= 3) {
+  if (clickTimestamps.length === 3) {
     clickTimestamps = [];
     await snapHome();
   }
@@ -328,7 +337,7 @@ listen("island:token", (event) => {
 });
 
 listen("island:done", async () => {
-  setStatus("idle", "untraceable");
+  setStatus("idle");
   await refreshTelemetry();
 });
 
@@ -346,7 +355,7 @@ listen("island:panic-wipe", () => {
   renderAnswer();
   applyExpandedUI(false);
   applyClickThroughUI(false);
-  setStatus("idle", "untraceable");
+  setStatus("idle");
 });
 
 // Initial telemetry snapshot on boot

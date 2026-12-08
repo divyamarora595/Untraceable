@@ -1,4 +1,4 @@
-# untraceable
+# Island Assistant
 
 Cybersecurity research harness for studying Windows telemetry surfaces, capture exclusion, process visibility, and local-only AI pipelines (in-memory capture -> local OCR -> embedded Rust Gemma 4 -> floating Dynamic Island UI).
 
@@ -10,6 +10,8 @@ Cybersecurity research harness for studying Windows telemetry surfaces, capture 
 - **`src/inference/`** — Embedded in-process **Gemma 4** (`google/gemma-4-E2B-it` with 4-bit In-Situ Quantization via `mistralrs` / Candle) plus loopback-only Ollama / OpenAI-compatible HTTP client (`local_only = true` enforced by default).
 - **`src/overlay/`** — Multi-monitor Dynamic Island floating pill/notch UI (Tauri v2), draggable across displays, triple-click home snap, copy/paste, click-through toggle (`WS_EX_TRANSPARENT`), `WS_EX_NOACTIVATE`, `WS_EX_TOOLWINDOW`, and `SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)` with `WDA_MONITOR` fallback.
 - **`src/telemetry_lab/`** — Process RSS/private memory sampling (`GetProcessMemoryInfo`), stage latency timers, and IPv4/IPv6 OS socket-table auditing (`GetExtendedTcpTable` / `GetExtendedUdpTable`) asserting zero external sockets during local inference.
+
+The compact island shows a status dot and a star. Select the star to open or close the assistant, drag the bar to move it, or tap the bar three times to snap it to the primary display. The compact layout takes inspiration from [islet](https://github.com/devsrijit/islet).
 
 ## Hotkeys
 

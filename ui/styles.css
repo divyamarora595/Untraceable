@@ -23,7 +23,7 @@ body {
 .island {
   width: 100%;
   height: 100%;
-  background: rgba(14, 14, 18, 0.94);
+  background: #111216;
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   display: flex;
@@ -47,20 +47,13 @@ body {
   padding: 0 12px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
   cursor: grab;
+  touch-action: none;
 }
 
 .notch-bar:active {
   cursor: grabbing;
-}
-
-.notch-left,
-.notch-right {
-  display: flex;
-  align-items: center;
-  gap: 7px;
 }
 
 .status-dot {
@@ -68,8 +61,7 @@ body {
   height: 8px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: #6ee7b7;
-  box-shadow: 0 0 8px rgba(110, 231, 183, 0.7);
+  background: #777b87;
 }
 
 .status-dot.busy {
@@ -88,11 +80,13 @@ body {
   50% { opacity: 0.45; transform: scale(0.82); }
 }
 
-.brand-label {
+.island-status {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: #f4f4f6;
+  color: #dedfe6;
 }
 
 .mini-badge {
@@ -103,12 +97,6 @@ body {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
   color: #cbd5e1;
-}
-
-.mini-badge.local {
-  background: rgba(16, 185, 129, 0.16);
-  color: #6ee7b7;
-  border: 1px solid rgba(16, 185, 129, 0.35);
 }
 
 .mini-badge.warn {
@@ -329,4 +317,29 @@ body {
   border-color: rgba(96, 165, 250, 0.65);
   background: rgba(96, 165, 250, 0.18);
   color: #dbeafe;
+}
+
+.star-btn {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  color: #d8d1ff;
+  background: transparent;
+}
+
+.star-btn[aria-expanded="true"] { background: #332c50; }
+.star-btn:focus-visible { outline: 2px solid #c0afff; }
+
+.island.expanded .expanded-body {
+  animation: reveal 180ms ease-out both;
+}
+
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .island, .icon-btn { transition: none; }
+  .island.expanded .expanded-body, .status-dot.busy { animation: none; }
 }
