@@ -1,0 +1,58 @@
+[package]
+name = "untraceable"
+version = "0.1.0"
+edition = "2021"
+description = "Cybersecurity research harness for studying telemetry surfaces, capture exclusion, process visibility, and local-only AI pipelines"
+license = "MIT"
+
+[lib]
+name = "untraceable"
+path = "src/lib.rs"
+
+[[bin]]
+name = "untraceable"
+path = "src/main.rs"
+
+[features]
+default = ["embedded-gemma4"]
+embedded-gemma4 = ["dep:mistralrs"]
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
+opt-level = "s"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-global-shortcut = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "net", "io-util"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls"] }
+futures-util = "0.3"
+url = "2"
+thiserror = "2"
+raw-window-handle = "0.6"
+mistralrs = { version = "0.8.1", optional = true }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.58", features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Gdi",
+  "Win32_NetworkManagement_IpHelper",
+  "Win32_Networking_WinSock",
+  "Win32_System_ProcessStatus",
+  "Win32_System_Threading",
+  "Win32_System_WinRT",
+  "Win32_UI_WindowsAndMessaging",
+  "Foundation",
+  "Foundation_Collections",
+  "Graphics_Imaging",
+  "Media_Ocr",
+  "Storage_Streams",
+] }

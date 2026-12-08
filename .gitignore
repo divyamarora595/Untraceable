@@ -1,0 +1,14 @@
+# Rust / Cargo build artifacts
+/target/
+
+# Local model weights & caches
+/models/
+*.gguf
+*.safetensors
+*.uqff
+*.bin
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log
